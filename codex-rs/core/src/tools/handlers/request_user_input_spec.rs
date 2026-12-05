@@ -120,10 +120,18 @@ pub(crate) fn normalize_request_user_input_tool_args(
     Ok(args)
 }
 
-pub fn request_user_input_tool_description(available_modes: &[ModeKind]) -> String {
+pub fn request_user_input_tool_description(
+    available_modes: &[ModeKind],
+    wait_for_answer_in_default_mode: bool,
+) -> String {
     let allowed_modes = format_allowed_modes(available_modes);
+    let blocking_note = if wait_for_answer_in_default_mode {
+        " In Default mode, the picker stays open until the user answers or cancels."
+    } else {
+        ""
+    };
     format!(
-        "Request user input for one to three short questions and wait for the response. This tool is only available in {allowed_modes}."
+        "Request user input for one to three short questions and wait for the response. This tool is only available in {allowed_modes}.{blocking_note}"
     )
 }
 

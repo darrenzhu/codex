@@ -20,6 +20,7 @@ use codex_tools::ToolSpec;
 
 pub struct RequestUserInputHandler {
     pub available_modes: Vec<ModeKind>,
+    pub wait_for_answer_in_default_mode: bool,
 }
 
 impl ToolExecutor<ToolInvocation> for RequestUserInputHandler {
@@ -28,7 +29,10 @@ impl ToolExecutor<ToolInvocation> for RequestUserInputHandler {
     }
 
     fn spec(&self) -> ToolSpec {
-        create_request_user_input_tool(request_user_input_tool_description(&self.available_modes))
+        create_request_user_input_tool(request_user_input_tool_description(
+            &self.available_modes,
+            self.wait_for_answer_in_default_mode,
+        ))
     }
 
     fn handle(&self, invocation: ToolInvocation) -> codex_tools::ToolExecutorFuture<'_> {
@@ -74,7 +78,8 @@ impl RequestUserInputHandler {
             .map_err(FunctionCallError::RespondToModel)?;
         let args = RequestUserInputArgs {
             questions: args.questions,
-            is_blocking: mode == ModeKind::Plan,
+            is_blocking: mode == ModeKind::Plan
+                || (mode == ModeKind::Default && self.wait_for_answer_in_default_mode),
             auto_resolution_ms: None,
         };
         // Retain answers even while an older checkpoint needs compatibility review.

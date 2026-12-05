@@ -12,11 +12,14 @@ use std::collections::BTreeMap;
 fn default_mode_enabled_available_modes() -> Vec<ModeKind> {
     let mut features = Features::with_defaults();
     features.enable(Feature::DefaultModeRequestUserInput);
-    request_user_input_available_modes(&features)
+    request_user_input_available_modes(&features, /*wait_for_answer_in_default_mode*/ false)
 }
 
 fn default_available_modes() -> Vec<ModeKind> {
-    request_user_input_available_modes(&Features::with_defaults())
+    request_user_input_available_modes(
+        &Features::with_defaults(),
+        /*wait_for_answer_in_default_mode*/ false,
+    )
 }
 
 #[test]
@@ -176,15 +179,22 @@ fn request_user_input_unavailable_messages_respect_default_mode_feature_flag() {
 #[test]
 fn request_user_input_tool_description_mentions_available_modes() {
     assert_eq!(
-        request_user_input_tool_description(&default_available_modes()),
+        request_user_input_tool_description(&default_available_modes(), /*wait_for_answer_in_default_mode*/ false),
         "Request user input for one to three short questions and wait for the response. This tool is only available in Plan mode.".to_string()
     );
     assert_eq!(
-        request_user_input_tool_description(&default_mode_enabled_available_modes()),
+        request_user_input_tool_description(&default_mode_enabled_available_modes(), /*wait_for_answer_in_default_mode*/ false),
         "Request user input for one to three short questions and wait for the response. This tool is only available in Default or Plan mode.".to_string()
     );
     assert_eq!(
-        request_user_input_tool_description(&[ModeKind::Default]),
+        request_user_input_tool_description(&[ModeKind::Default], /*wait_for_answer_in_default_mode*/ false),
         "Request user input for one to three short questions and wait for the response. This tool is only available in Default mode.".to_string()
+    );
+    assert_eq!(
+        request_user_input_tool_description(
+            &default_mode_enabled_available_modes(),
+            /*wait_for_answer_in_default_mode*/ true,
+        ),
+        "Request user input for one to three short questions and wait for the response. This tool is only available in Default or Plan mode. In Default mode, the picker stays open until the user answers or cancels.".to_string()
     );
 }

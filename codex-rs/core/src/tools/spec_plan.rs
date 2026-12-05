@@ -1348,9 +1348,15 @@ fn add_core_utility_tools(context: &CoreToolPlanContext<'_>, registry: &mut Tool
     }
 
     if turn_context.config.experimental_request_user_input_enabled {
+        let wait_for_answer_in_default_mode =
+            turn_context.config.request_user_input_waits_in_default_mode;
         registry.add_with_exposure(
             RequestUserInputHandler {
-                available_modes: request_user_input_available_modes(features),
+                available_modes: request_user_input_available_modes(
+                    features,
+                    wait_for_answer_in_default_mode,
+                ),
+                wait_for_answer_in_default_mode,
             },
             ToolExposure::DirectModelOnly,
         );

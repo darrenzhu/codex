@@ -1196,6 +1196,9 @@ pub struct Config {
     /// Whether to register the experimental request_user_input tool.
     pub experimental_request_user_input_enabled: bool,
 
+    /// Whether to offer blocking native questions in Default mode.
+    pub request_user_input_waits_in_default_mode: bool,
+
     /// Whether to register the update_plan tool.
     pub update_plan_enabled: bool,
 
@@ -2930,14 +2933,6 @@ fn resolve_web_search_config(config_toml: &ConfigToml) -> Option<WebSearchConfig
         .map(Into::into)
 }
 
-fn resolve_experimental_request_user_input_enabled(config_toml: &ConfigToml) -> bool {
-    config_toml
-        .tools
-        .as_ref()
-        .and_then(|tools| tools.experimental_request_user_input.as_ref())
-        .is_none_or(|config| config.enabled)
-}
-
 fn resolve_update_plan_enabled(config_toml: &ConfigToml) -> bool {
     config_toml
         .tools
@@ -4244,8 +4239,14 @@ impl Config {
         }
         let web_search_mode = resolve_web_search_mode(&cfg, &features, &constrained_web_search_mode);
         let web_search_config = resolve_web_search_config(&cfg);
+        let request_user_input = cfg
+            .tools
+            .as_ref()
+            .and_then(|tools| tools.experimental_request_user_input.as_ref());
         let experimental_request_user_input_enabled =
-            resolve_experimental_request_user_input_enabled(&cfg);
+            request_user_input.is_none_or(|config| config.enabled);
+        let request_user_input_waits_in_default_mode =
+            request_user_input.is_some_and(|config| config.wait_for_answer_in_default_mode);
         let update_plan_enabled = resolve_update_plan_enabled(&cfg);
         let response_process_mode = cfg.responses.as_ref().and_then(|responses| responses.process_mode);
         let response_process_mode = response_process_mode.unwrap_or_default();
@@ -5060,6 +5061,7 @@ impl Config {
             web_search_config,
             use_search_mcp,
             experimental_request_user_input_enabled,
+            request_user_input_waits_in_default_mode,
             update_plan_enabled,
             tool_registry,
             response_process_mode,

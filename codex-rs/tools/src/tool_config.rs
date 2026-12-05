@@ -3,13 +3,16 @@ use codex_features::Features;
 use codex_protocol::config_types::ModeKind;
 use codex_protocol::config_types::TUI_VISIBLE_COLLABORATION_MODES;
 
-pub fn request_user_input_available_modes(features: &Features) -> Vec<ModeKind> {
+pub fn request_user_input_available_modes(
+    features: &Features,
+    wait_for_answer_in_default_mode: bool,
+) -> Vec<ModeKind> {
+    let allow_default_mode =
+        wait_for_answer_in_default_mode || features.enabled(Feature::DefaultModeRequestUserInput);
     TUI_VISIBLE_COLLABORATION_MODES
         .into_iter()
         .filter(|mode| {
-            mode.allows_request_user_input()
-                || (features.enabled(Feature::DefaultModeRequestUserInput)
-                    && *mode == ModeKind::Default)
+            mode.allows_request_user_input() || (allow_default_mode && *mode == ModeKind::Default)
         })
         .collect()
 }
