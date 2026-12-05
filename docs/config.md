@@ -6,18 +6,6 @@ For advanced configuration instructions, see [this documentation](https://develo
 
 For a full configuration reference, see [this documentation](https://developers.openai.com/codex/config-reference).
 
-## Wait for a native answer in Default mode
-
-Add the following setting to `config.toml` to enable the blocking native question picker in Default mode.
-
-```toml
-[tools.experimental_request_user_input]
-wait_for_answer_in_default_mode = true
-```
-
-The synchronous picker stays open until you answer or cancel. Use `enabled = false`
-in the same section to disable native question tools.
-
 ## Lifecycle hooks
 
 Admins can set top-level `allow_managed_hooks_only = true` in

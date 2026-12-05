@@ -50,7 +50,6 @@ async fn request_user_input_round_trip() -> Result<()> {
     request_user_input_round_trip_for_mode(
         ModeKind::Plan,
         /*enable_default_mode_feature*/ false,
-        /*wait_for_answer_in_default_mode*/ false,
         /*expected_is_blocking*/ true,
     )
     .await
@@ -61,19 +60,7 @@ async fn request_user_input_default_mode_forwards_non_blocking() -> Result<()> {
     request_user_input_round_trip_for_mode(
         ModeKind::Default,
         /*enable_default_mode_feature*/ true,
-        /*wait_for_answer_in_default_mode*/ false,
         /*expected_is_blocking*/ false,
-    )
-    .await
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn request_user_input_default_mode_can_wait_for_answer() -> Result<()> {
-    request_user_input_round_trip_for_mode(
-        ModeKind::Default,
-        /*enable_default_mode_feature*/ false,
-        /*wait_for_answer_in_default_mode*/ true,
-        /*expected_is_blocking*/ true,
     )
     .await
 }
@@ -81,7 +68,6 @@ async fn request_user_input_default_mode_can_wait_for_answer() -> Result<()> {
 async fn request_user_input_round_trip_for_mode(
     mode: ModeKind,
     enable_default_mode_feature: bool,
-    wait_for_answer_in_default_mode: bool,
     expected_is_blocking: bool,
 ) -> Result<()> {
     let codex_home = tempfile::TempDir::new()?;
@@ -92,9 +78,6 @@ async fn request_user_input_round_trip_for_mode(
     let server = create_mock_responses_server_sequence(responses).await;
     MockResponsesConfig::new(&server.uri())
         .with_approval_policy("on-request")
-        .with_extra_config(&format!(
-            "[tools.experimental_request_user_input]\nwait_for_answer_in_default_mode = {wait_for_answer_in_default_mode}"
-        ))
         .write(codex_home.path())?;
 
     let mut mcp = TestAppServer::builder()

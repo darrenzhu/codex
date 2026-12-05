@@ -29,7 +29,6 @@ async fn request_user_input_rejects_restricted_threads() {
 
     let result = RequestUserInputHandler {
         available_modes: Vec::new(),
-        wait_for_answer_in_default_mode: false,
     }
     .handle(ToolInvocation {
         session: Arc::new(session),
@@ -110,7 +109,6 @@ async fn request_user_input_sets_non_blocking_outside_plan_mode(
         async move {
             RequestUserInputHandler {
                 available_modes: vec![ModeKind::Default],
-                wait_for_answer_in_default_mode: false,
             }
             .handle(ToolInvocation {
                 session,
@@ -235,7 +233,6 @@ async fn request_user_input_sets_blocking_from_turn_mode() {
         async move {
             RequestUserInputHandler {
                 available_modes: vec![ModeKind::Plan],
-                wait_for_answer_in_default_mode: false,
             }
             .handle(ToolInvocation {
                 session,

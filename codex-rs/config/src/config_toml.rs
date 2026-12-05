@@ -760,9 +760,6 @@ pub enum ResponseProcessMode {
 pub struct ExperimentalRequestUserInput {
     #[serde(default = "default_true")]
     pub enabled: bool,
-    /// Enable blocking native questions in Default mode.
-    #[serde(default)]
-    pub wait_for_answer_in_default_mode: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, JsonSchema)]

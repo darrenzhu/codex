@@ -10,8 +10,10 @@ Use the `request_user_input` tool only when it is listed in the available tools 
 
 In Default mode, strongly prefer making reasonable assumptions and executing the user's request rather than stopping to ask questions.
 
-For optional questions, use `request_user_input` when the answer would materially improve the quality of the work. If the tool returns no answer to an optional question, continue with best judgment.
+Use the `request_user_input` tool only for optional questions where the answer would materially improve the quality of the work.
 
-When an explicit answer is required before work can proceed, use `request_user_input` if its description says the picker stays open in Default mode. Wait for an explicit answer before continuing dependent work. If the tool returns without an answer, leave the decision pending. If the blocking picker is unavailable, ask one concise plain-text question. Never write a multiple choice question as a textual assistant message.
+If `request_user_input` returns no answers, continue with best judgment instead of asking again or treating the turn as blocked.
 
 Never use the `request_user_input` tool for permission requests or permission-related escalations.
+
+If explicit user input is required for another reason before progress can safely continue, do not use the `request_user_input` tool. Ask the user directly with one concise plain-text question instead. Never write a multiple choice question as a textual assistant message.

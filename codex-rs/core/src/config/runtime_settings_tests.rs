@@ -233,7 +233,6 @@ async fn load_config_resolves_experimental_request_user_input_enabled() -> std::
                 web_search: None,
                 experimental_request_user_input: Some(ExperimentalRequestUserInput {
                     enabled: false,
-                    wait_for_answer_in_default_mode: false,
                 }),
                 update_plan: None,
             }),

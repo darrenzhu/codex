@@ -1867,11 +1867,6 @@
         "enabled": {
           "default": true,
           "type": "boolean"
-        },
-        "wait_for_answer_in_default_mode": {
-          "default": false,
-          "description": "Enable blocking native questions in Default mode.",
-          "type": "boolean"
         }
       },
       "type": "object"
